@@ -41,15 +41,15 @@ class Config:
     token_path: Path
 
     @classmethod
-    def from_env(cls) -> "Config":
+    def from_env(cls) -> Config:
         # usecwd=True searches upward from the working directory. Bare
         # find_dotenv() would walk up from this module's own location, which
         # for an installed package is site-packages — nowhere near the user's
         # project. override=False keeps real environment variables authoritative.
         load_dotenv(find_dotenv(usecwd=True), override=False)
 
-        client_id = os.environ.get("FITBIT_MCP_CLIENT_ID")
-        client_secret = os.environ.get("FITBIT_MCP_CLIENT_SECRET")
+        client_id = os.environ.get("FITBIT_MCP_CLIENT_ID", "")
+        client_secret = os.environ.get("FITBIT_MCP_CLIENT_SECRET", "")
 
         missing = [
             name
