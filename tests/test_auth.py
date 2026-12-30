@@ -79,7 +79,7 @@ def test_refresh_error_on_expired_token_with_testing_remedy(tmp_path, monkeypatc
     In 'Testing' publishing status, Google expires refresh tokens after 7 days.
     This test simulates that scenario and verifies the error message guides the user.
     """
-    from datetime import datetime, timedelta
+    from datetime import datetime, timedelta, timezone
 
     from google.auth.exceptions import RefreshError
     from google.oauth2.credentials import Credentials
@@ -90,7 +90,9 @@ def test_refresh_error_on_expired_token_with_testing_remedy(tmp_path, monkeypatc
     # Create a token with refresh_token but an expired access token
     # (so creds.valid is False and refresh is actually attempted).
     # expiry must be in the past to make valid == False.
-    past_time = (datetime.utcnow() - timedelta(hours=1)).isoformat() + "Z"
+    past_time = (
+        datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=1)
+    ).isoformat() + "Z"
     token_data = {
         "token": "expired_access_token",
         "refresh_token": "valid_refresh_token",

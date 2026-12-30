@@ -1,5 +1,7 @@
 # mcp-fitbit-air
 
+[![tests](https://github.com/arysuri23/mcp-fitbit-air/actions/workflows/ci.yml/badge.svg)](https://github.com/arysuri23/mcp-fitbit-air/actions/workflows/ci.yml)
+
 An MCP server that lets Claude answer questions about your Google Fitbit Air
 health data, through the Google Health API.
 
