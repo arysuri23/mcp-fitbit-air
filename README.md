@@ -78,18 +78,18 @@ sample size behind it.
 ## How it works
 
 ```mermaid
-flowchart LR
-    claude["Claude Code /<br/>Claude Desktop"] -- "MCP over stdio" --> server
+flowchart TB
+    claude["Claude Code / Claude Desktop"]
+    claude -- "MCP over stdio" --> server
 
     subgraph pkg["mcp_fitbit_air"]
-        direction LR
-        server["<b>server</b><br/>5 tools, one<br/>error boundary"]
+        server["<b>server</b><br/>5 tools, one error boundary"]
         dates["<b>dates</b><br/>last week → date range"]
-        summary["<b>summary</b><br/>concurrent fan-out,<br/>per-day table"]
-        baselines["<b>baselines</b><br/>trailing mean + n"]
-        fetch["<b>fetch</b><br/>filter dialects,<br/>one value per day"]
+        summary["<b>summary</b><br/>concurrent fan-out, per-day table"]
+        baselines["<b>baselines</b><br/>trailing mean + sample size"]
+        fetch["<b>fetch</b><br/>filter dialects, one value per day"]
         mapping["<b>mapping</b><br/>metric registry"]
-        client["<b>client</b><br/>retry, backoff,<br/>bounded pagination"]
+        client["<b>client</b><br/>retry, backoff, bounded pagination"]
         auth["<b>auth</b><br/>silent token refresh"]
 
         server --> dates
@@ -101,7 +101,7 @@ flowchart LR
         client --> auth
     end
 
-    client -- HTTPS --> api[("Google Health<br/>API v4")]
+    client -- HTTPS --> api[("Google Health API v4")]
 ```
 
 Each module has one job and is tested on its own. `mapping` is data plus pure
