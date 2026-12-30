@@ -1,5 +1,6 @@
 import json
 import stat
+from datetime import UTC
 from pathlib import Path
 
 import pytest
@@ -79,7 +80,7 @@ def test_refresh_error_on_expired_token_with_testing_remedy(tmp_path, monkeypatc
     In 'Testing' publishing status, Google expires refresh tokens after 7 days.
     This test simulates that scenario and verifies the error message guides the user.
     """
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     from google.auth.exceptions import RefreshError
     from google.oauth2.credentials import Credentials
@@ -91,7 +92,7 @@ def test_refresh_error_on_expired_token_with_testing_remedy(tmp_path, monkeypatc
     # (so creds.valid is False and refresh is actually attempted).
     # expiry must be in the past to make valid == False.
     past_time = (
-        datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(hours=1)
+        datetime.now(UTC).replace(tzinfo=None) - timedelta(hours=1)
     ).isoformat() + "Z"
     token_data = {
         "token": "expired_access_token",
@@ -145,7 +146,7 @@ def test_token_file_already_contains_the_keys_setdefault_would_have_filled(tmp_p
 
 
 def test_environment_client_credentials_override_the_stored_ones(tmp_path):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     from mcp_fitbit_air.auth import load_credentials
 
@@ -161,7 +162,7 @@ def test_environment_client_credentials_override_the_stored_ones(tmp_path):
                 "token_uri": "https://oauth2.googleapis.com/token",
                 "scopes": list(SCOPES),
                 "expiry": (
-                    datetime.now(timezone.utc).replace(tzinfo=None)
+                    datetime.now(UTC).replace(tzinfo=None)
                     + timedelta(hours=1)
                 ).isoformat(),
             }

@@ -1,7 +1,9 @@
 # Fitbit Air MCP Server — Design
 
 **Date:** 2026-08-02
-**Status:** Approved, ready for implementation planning
+**Status:** Implemented in v0.1.0. This is the design as approved, kept as
+written; where the live API contradicted it, [`phase0-findings.md`](phase0-findings.md)
+is the correction and the code follows the findings.
 
 ## Purpose
 

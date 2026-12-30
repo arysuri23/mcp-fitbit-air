@@ -11,8 +11,9 @@ import functools
 import inspect
 import logging
 import sys
+from collections.abc import Callable
 from datetime import timedelta
-from typing import Any, Callable
+from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 
@@ -93,7 +94,9 @@ def tool_guard(fn: Callable[..., ToolResult]) -> Callable[..., dict[str, Any]]:
     # tools take real arguments (metric name, date range, ...) that must
     # still appear in the input schema — only the return annotation changes.
     original_signature = inspect.signature(fn, eval_str=True)
-    wrapper.__signature__ = original_signature.replace(return_annotation=dict[str, Any])
+    wrapper.__signature__ = original_signature.replace(  # type: ignore[attr-defined]
+        return_annotation=dict[str, Any]
+    )
     wrapper.__annotations__ = {
         **getattr(fn, "__annotations__", {}),
         "return": dict[str, Any],
@@ -265,7 +268,7 @@ def _floor_to_bucket(moment: str, minutes: int, tz) -> str | None:
     except (AttributeError, ValueError, TypeError):
         return None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        parsed = parsed.replace(tzinfo=dt.UTC)
     local = parsed.astimezone(tz)
     minute_of_day = (local.hour * 60 + local.minute) // minutes * minutes
     floored = local.replace(
@@ -440,10 +443,12 @@ def get_metric_series(
         )
     if series.state is ResultState.WARMING_UP:
         return ToolResult.warming_up(
-            series.message, warmup_nights=spec.warmup_nights, **meta
+            series.message or f"{metric} is still warming up.",
+            warmup_nights=spec.warmup_nights,
+            **meta,
         )
     if series.state is ResultState.NO_DATA:
-        return ToolResult.no_data(series.message, **meta)
+        return ToolResult.no_data(series.message or f"No {metric} recorded.", **meta)
 
     baseline = compute_baseline(
         list(series.by_day.values()), window_days=(end - fetch_start).days + 1

@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import sys
 import time
-from typing import Callable
+from collections.abc import Callable
 
 from mcp_fitbit_air import server
 

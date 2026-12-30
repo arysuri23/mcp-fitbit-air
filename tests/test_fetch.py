@@ -1,6 +1,6 @@
 from datetime import date
-from zoneinfo import ZoneInfo
 from unittest.mock import Mock
+from zoneinfo import ZoneInfo
 
 from mcp_fitbit_air.client import ApiError
 from mcp_fitbit_air.fetch import build_filter, fetch_metric, point_date
@@ -91,12 +91,15 @@ def test_api_error_becomes_error_state_rather_than_raising():
 def test_sleep_sums_multiple_sessions_in_one_day():
     """A nap and a night's sleep on the same day must combine, not overwrite."""
     client = Mock()
-    point = lambda mins: {
-        "sleep": {
-            "interval": {"endTime": "2026-08-01T12:00:00Z", "endUtcOffset": "-14400s"},
-            "summary": {"minutesAsleep": mins},
+
+    def point(mins):
+        return {
+            "sleep": {
+                "interval": {"endTime": "2026-08-01T12:00:00Z", "endUtcOffset": "-14400s"},
+                "summary": {"minutesAsleep": mins},
+            }
         }
-    }
+
     client.list_data_points.return_value = [point("385"), point("45")]
 
     series = fetch_metric(client, "sleep_duration", START, END, TZ)
