@@ -30,19 +30,19 @@ class ToolResult:
     meta: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def ok(cls, data: Any, **meta: Any) -> "ToolResult":
+    def ok(cls, data: Any, **meta: Any) -> ToolResult:
         return cls(state=ResultState.OK, data=data, meta=meta)
 
     @classmethod
-    def no_data(cls, message: str, **meta: Any) -> "ToolResult":
+    def no_data(cls, message: str, **meta: Any) -> ToolResult:
         return cls(state=ResultState.NO_DATA, message=message, meta=meta)
 
     @classmethod
-    def warming_up(cls, message: str, **meta: Any) -> "ToolResult":
+    def warming_up(cls, message: str, **meta: Any) -> ToolResult:
         return cls(state=ResultState.WARMING_UP, message=message, meta=meta)
 
     @classmethod
-    def error(cls, message: str, remedy: str | None = None, **meta: Any) -> "ToolResult":
+    def error(cls, message: str, remedy: str | None = None, **meta: Any) -> ToolResult:
         return cls(state=ResultState.ERROR, message=message, remedy=remedy, meta=meta)
 
     def to_dict(self) -> dict[str, Any]:

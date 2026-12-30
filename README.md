@@ -1,5 +1,9 @@
 # mcp-fitbit-air
 
+[![tests](https://github.com/arysuri23/mcp-fitbit-air/actions/workflows/ci.yml/badge.svg)](https://github.com/arysuri23/mcp-fitbit-air/actions/workflows/ci.yml)
+[![python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 An MCP server that lets Claude answer questions about your Google Fitbit Air
 health data, through the Google Health API.
 
@@ -71,6 +75,63 @@ An HRV of 41.8 against a 35-night mean of 63.6 is a finding. `41.8` on its own
 is not, which is why no value is ever returned without its baseline and the
 sample size behind it.
 
+## How it works
+
+```mermaid
+flowchart TB
+    claude["Claude Code / Claude Desktop"]
+    claude -- "MCP over stdio" --> server
+
+    subgraph pkg["mcp_fitbit_air"]
+        server["<b>server</b><br/>5 tools, one error boundary"]
+        dates["<b>dates</b><br/>last week → date range"]
+        summary["<b>summary</b><br/>concurrent fan-out, per-day table"]
+        baselines["<b>baselines</b><br/>trailing mean + sample size"]
+        fetch["<b>fetch</b><br/>filter dialects, one value per day"]
+        mapping["<b>mapping</b><br/>metric registry"]
+        client["<b>client</b><br/>retry, backoff, bounded pagination"]
+        auth["<b>auth</b><br/>silent token refresh"]
+
+        server --> dates
+        server --> summary
+        summary --> baselines
+        summary --> fetch
+        fetch --> mapping
+        fetch --> client
+        client --> auth
+    end
+
+    client -- HTTPS --> api[("Google Health API v4")]
+```
+
+Each module has one job and is tested on its own. `mapping` is data plus pure
+functions, `client` does HTTP and knows nothing about MCP, and `server` defines
+tools and delegates. A few decisions shaped the rest:
+
+- **The API was verified before anything was built on it.** A throwaway spike
+  probed the live API first, and overturned most of what the plan had assumed:
+  filters come in three per-type dialects, and the wrong one returns HTTP 200
+  with zero rows rather than an error. [`docs/phase0-findings.md`](docs/phase0-findings.md)
+  records what was found; `fetch.build_filter` is the one place that chooses a
+  dialect, and its tests pin the exact strings.
+- **Four result states, not two.** Every tool returns `ok`, `no_data`,
+  `warming_up` or `error`. "The band was off" and "the request failed" are
+  different answers, and a model given an empty list cannot tell them apart.
+- **Tools are shaped like questions, not endpoints.** Dates are accepted as
+  `"last week"` so the model never does date arithmetic, and one
+  `get_daily_summary` call fans out to seven metrics concurrently. One metric
+  failing never sinks the other six.
+- **Auth never happens inside a tool call.** A stdio server cannot open a
+  browser mid-request, and anything it printed would corrupt the protocol
+  stream. Consent is a separate CLI command; the server only refreshes, behind
+  a lock so the fan-out does not refresh the same token seven times.
+- **Tests run on real response shapes.** Over 300 tests, 92% line coverage, no
+  network. Fixtures are captured from the live API, then scrubbed: identifiers
+  replaced, dates shifted, readings swapped for synthetic values of the same
+  JSON type.
+
+[`docs/design.md`](docs/design.md) has the full rationale.
+
 ## Requirements
 
 - Python 3.11+
@@ -98,7 +159,7 @@ sample size behind it.
 ### 2. Install
 
 ```bash
-git clone <this repo>
+git clone https://github.com/arysuri23/mcp-fitbit-air.git
 cd mcp-fitbit-air
 python3.11 -m venv .venv && source .venv/bin/activate   # or any 3.11+
 pip install -e .
@@ -225,6 +286,7 @@ have the startup error.
 ```bash
 pip install -e ".[dev]"
 pytest                                   # offline, runs against fixtures
+ruff check . && mypy                     # lint and type check
 python scripts/smoke.py                  # manual, hits the live API
 python scripts/smoke.py --skip-intraday  # ...without the slow one
 ```
@@ -236,6 +298,9 @@ scrubbed real responses; regenerate them with `scripts/capture_fixtures.py` and
 `scripts/smoke.py` exits non-zero if any tool returns an error, so it doubles
 as a post-change check that the API still behaves as the fixtures claim.
 
+CI runs the lint, the type check, and the suite on Python 3.11, 3.12 and 3.13
+for every push and pull request.
+
 ## Design
 
 See [`docs/design.md`](docs/design.md) for the design rationale, and
@@ -243,14 +308,14 @@ See [`docs/design.md`](docs/design.md) for the design rationale, and
 contract — filter dialects, payload shapes, and the failure modes that
 return HTTP 200 with zero rows instead of an error.
 
-## License
-
-MIT — see [`LICENSE`](LICENSE).
-
 ## Limitations
 
 - Read-only. No logging of workouts, weight, or food.
 - No local storage or caching.
 - Single user.
-- The legacy Fitbit Web API is deprecated on 2026-09-30; this server does not
-  use it.
+- Built on the Google Health API only. The legacy Fitbit Web API, deprecated
+  as of 2026-09-30, is not used.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).

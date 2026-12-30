@@ -220,7 +220,7 @@ def _active_zone_minutes_list(point: dict) -> float | None:
     if minutes is None:
         return None
     zone = payload.get("heartRateZone")
-    weight = _AZM_ZONE_WEIGHT.get(zone)
+    weight = _AZM_ZONE_WEIGHT.get(zone) if isinstance(zone, str) else None
     if weight is None:
         _warn_unrecognised_azm_zone(zone)
         return None
@@ -245,7 +245,7 @@ class Metric:
     # Which local calendar day a data point belongs to. Not a single dotted
     # path: daily-* types carry a civil {year,month,day}, rollups carry one at
     # the top level, and sleep carries only an instant plus a UTC offset.
-    date_of: Callable[[dict], "date | None"] = field(
+    date_of: Callable[[dict], date | None] = field(
         default=lambda _point: None, compare=False, repr=False
     )
 

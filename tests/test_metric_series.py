@@ -321,7 +321,7 @@ def test_intraday_aggregation_collapses_a_realistic_sample_rate(fake_context):
     from mcp_fitbit_air import server
 
     # 20 minutes of 2-second sampling.
-    base = dt.datetime(2026, 8, 1, 9, 0, tzinfo=dt.timezone.utc)
+    base = dt.datetime(2026, 8, 1, 9, 0, tzinfo=dt.UTC)
     fake_context.client.list_data_points.return_value = [
         hr_point("60", (base + dt.timedelta(seconds=2 * i)).strftime("%Y-%m-%dT%H:%M:%SZ"))
         for i in range(600)

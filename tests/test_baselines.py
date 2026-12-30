@@ -1,7 +1,6 @@
 import json
-import math
 
-from mcp_fitbit_air.baselines import Baseline, compute_baseline
+from mcp_fitbit_air.baselines import compute_baseline
 
 
 def test_mean_of_values():

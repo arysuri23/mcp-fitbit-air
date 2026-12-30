@@ -54,8 +54,8 @@ def test_a_successful_lookup_is_cached():
     client.get_settings.return_value = {"timeZone": "America/New_York"}
     ctx = context_with(client)
 
-    ctx.timezone
-    ctx.timezone
+    _ = ctx.timezone
+    _ = ctx.timezone
 
     assert client.get_settings.call_count == 1
 

@@ -223,7 +223,9 @@ def test_date_of_resolves_each_type_family():
         "hrv": {"dailyHeartRateVariability": {"date": {"year": 2026, "month": 8, "day": 1}}},
         "steps": {"civilStartTime": {"date": {"year": 2026, "month": 8, "day": 1}}},
         "heart_rate": {
-            "heartRate": {"sampleTime": {"civilTime": {"date": {"year": 2026, "month": 8, "day": 1}}}}
+            "heartRate": {
+                "sampleTime": {"civilTime": {"date": {"year": 2026, "month": 8, "day": 1}}}
+            }
         },
     }
     for name, point in cases.items():

@@ -213,7 +213,15 @@ def fake_context(monkeypatch):
 def test_tool_returns_ok_for_a_range_with_data(fake_context):
     from mcp_fitbit_air.server import get_daily_summary
 
-    fake = {name: series(name, {}) for name in ["sleep_duration", "resting_heart_rate", "hrv", "spo2", "skin_temperature_deviation", "active_zone_minutes"]}
+    empty = [
+        "sleep_duration",
+        "resting_heart_rate",
+        "hrv",
+        "spo2",
+        "skin_temperature_deviation",
+        "active_zone_minutes",
+    ]
+    fake = {name: series(name, {}) for name in empty}
     fake["steps"] = series("steps", {date(2026, 8, 1): 9000})
     with patch("mcp_fitbit_air.summary.fetch_metric", side_effect=fake_fetch(fake)):
         result = get_daily_summary("2026-08-01", "2026-08-01")
