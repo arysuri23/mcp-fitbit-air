@@ -10,6 +10,12 @@ health data, through the Google Health API.
 Ask things like *"How did I sleep this week?"*, *"Is my resting heart rate
 trending up?"*, or *"Was my HRV low after Tuesday?"*
 
+**Why another Fitbit server.** Google deprecated the legacy Fitbit Web API in
+2026 in favour of the [Google Health API](https://developers.google.com/health/migration),
+with support for the old one ending on 30 September. Fitbit MCP servers written
+against the legacy API and its OAuth do not carry over. This one was written
+during that migration, in summer 2026, against the new API from the start.
+
 ## Tools
 
 | Tool | What it does |
